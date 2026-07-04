@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic Support Ticket Router</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎫 Agentic Support Ticket Router</h1>
+      <p class="subtitle">Multi-Agent Orchestration: Classifier → Priority → Response → Logger</p>
+    </header>
+
+    <div class="input-section">
+      <textarea id="ticketInput" placeholder="Paste a customer support ticket here..."></textarea>
+
+      <div class="controls">
+        <select id="sampleSelect">
+          <option value="">Load a sample ticket...</option>
+        </select>
+        <button id="routeBtn" class="primary-btn">Route Ticket</button>
+      </div>
+    </div>
+
+    <div id="loading" class="hidden">
+      <p>⏳ Orchestrator is coordinating agents...</p>
+    </div>
+
+    <div id="results" class="hidden">
+      <div class="summary-card">
+        <h2>Final Ticket Record</h2>
+        <div class="tags">
+          <span id="categoryTag" class="tag"></span>
+          <span id="priorityTag" class="tag"></span>
+        </div>
+        <div id="logDetails" class="log-details"></div>
+      </div>
+
+      <div class="agent-grid">
+        <div class="agent-card">
+          <h3>🏷️ Classifier Agent</h3>
+          <p id="classifierOutput"></p>
+        </div>
+        <div class="agent-card">
+          <h3>⚡ Priority Agent</h3>
+          <p id="priorityOutput"></p>
+        </div>
+        <div class="agent-card">
+          <h3>✉️ Response Agent (Draft Reply)</h3>
+          <p id="responseOutput"></p>
+        </div>
+      </div>
+    </div>
+
+    <div id="errorBox" class="hidden"></div>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

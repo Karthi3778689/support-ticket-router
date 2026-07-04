@@ -1,0 +1,20 @@
+{
+  "tickets": [
+    {
+      "label": "Billing - Urgent",
+      "text": "I was charged twice for my subscription this month and need a refund ASAP, this is urgent!"
+    },
+    {
+      "label": "Technical - Critical",
+      "text": "The website is completely down and I cannot access my dashboard at all. This is a critical emergency for my business."
+    },
+    {
+      "label": "Account - Medium",
+      "text": "I need to verify my account and change my registered email address. Please help."
+    },
+    {
+      "label": "General - Low",
+      "text": "Hi, just a quick question about how to use the export feature. No rush at all, whenever you get a chance."
+    }
+  ]
+}

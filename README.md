@@ -1,297 +1,168 @@
-# 🎫 Support Ticket Router
+# 🎫 Agentic Support Ticket Router
 
-An AI-powered **Support Ticket Router** that automatically classifies, prioritizes, and routes customer support tickets to the appropriate department or agent. By leveraging Large Language Models (LLMs) and intelligent routing logic, the system reduces manual effort, improves response times, and enhances customer satisfaction.
+A multi-agent AI system that automatically classifies customer support
+tickets, determines urgency, drafts a response, and logs a routing
+record — all coordinated by a central **Orchestrator**.
 
----
-
-## 📖 Overview
-
-Support teams often receive large volumes of tickets that must be manually categorized and assigned. This project automates that process by analyzing ticket content, identifying its category, determining its priority, and routing it to the most suitable support team.
-
----
-
-## ✨ Features
-
-- 🤖 AI-powered ticket classification
-- 🏷️ Automatic category detection
-- ⚡ Priority prediction (Low, Medium, High, Critical)
-- 👥 Intelligent team/agent assignment
-- 📝 Ticket summarization
-- 📊 Confidence score for routing decisions
-- 🌐 REST API support (if applicable)
-- 📁 Easy integration with helpdesk platforms
+Built for a mini project on **Agentic AI**, using Flask for the web layer.
+**Only dependency: Flask.** No external ML APIs, no API keys, works
+100% offline.
 
 ---
 
-## 🏗️ System Architecture
+## 🧠 Why This Is "Agentic AI"
 
-```
-                 +----------------------+
-                 |   Customer Ticket    |
-                 +----------+-----------+
-                            |
-                            v
-                  +----------------------+
-                  | Ticket Preprocessing |
-                  +----------+-----------+
-                             |
-                             v
-                  +----------------------+
-                  |      AI Router       |
-                  |----------------------|
-                  | • Classification     |
-                  | • Priority Detection |
-                  | • Summarization      |
-                  | • Team Assignment    |
-                  +----------+-----------+
-                             |
-               +-------------+-------------+
-               |                           |
-               v                           v
-      Technical Support          Billing Support
-               |                           |
-               +-------------+-------------+
-                             |
-                             v
-                    Assigned Support Team
-```
+This project demonstrates the **core agentic AI pattern**: multiple
+**specialist agents**, each with one responsibility, coordinated by an
+**orchestrator** that controls execution order and passes data between
+agents — where later agents depend on earlier agents' outputs, not just
+the raw input.
+
+| Agent | Role | Depends On |
+|---|---|---|
+| **Classifier Agent** | Determines ticket category (Billing/Technical/Account/General) | Raw ticket text |
+| **Priority Agent** | Determines urgency (Low/Medium/High/Critical) | Raw text + Classifier's category |
+| **Response Agent** | Drafts a reply template | Classifier's category + Priority Agent's urgency |
+| **Logger Agent** | Compiles final routing record (team, SLA, timestamp) | Outputs of all three previous agents |
+| **Orchestrator** | Coordinates the full pipeline | — |
+
+This dependency chain (each agent building on the last) is what makes
+this **agentic** rather than a single function with if/else logic
+scattered inline — each concern is isolated into its own agent module,
+exactly like how a real multi-agent LLM system would be structured
+(just using deterministic rules instead of LLM calls for the "reasoning").
 
 ---
 
-## 📂 Project Structure
+## 📁 Project Structure
 
 ```
 support-ticket-router/
-│
-├── app/
-│   ├── agents/
-│   ├── prompts/
-│   ├── services/
-│   ├── utils/
-│   ├── models/
-│   └── main.py
-│
-├── data/
-├── templates/
-├── static/
-├── logs/
-│
-├── requirements.txt
-├── README.md
-└── LICENSE
+├── backend/
+│   ├── app.py                  # Flask entry point & routes
+│   ├── orchestrator.py         # Coordinates all agents
+│   ├── requirements.txt
+│   └── agents/
+│       ├── classifier_agent.py
+│       ├── priority_agent.py
+│       ├── response_agent.py
+│       └── logger_agent.py
+├── frontend/
+│   ├── templates/index.html
+│   └── static/
+│       ├── style.css
+│       └── script.js
+├── sample_data/
+│   └── sample_tickets.json     # Demo tickets for the dropdown
+├── .gitignore
+└── README.md
 ```
-
-> Folder names may vary depending on your implementation.
 
 ---
 
-## 🛠️ Technologies Used
+## 🛠️ Setup Instructions (VS Code)
 
-- Python 3.x
-- Large Language Models (LLMs)
-- LangChain / LangGraph (optional)
-- OpenAI API / Gemini API / Groq / Ollama
-- FastAPI or Flask
-- Pydantic
-- SQLite / PostgreSQL (optional)
-- REST API
+### 1. Open the project
+Unzip, then in VS Code: `File → Open Folder` → select the `support-ticket-router` folder itself.
 
----
-
-## 🚀 Installation
-
-### Clone the Repository
-
-```bash
-git clone https://github.com/yourusername/support-ticket-router.git
-
-cd support-ticket-router
-```
-
-### Create a Virtual Environment
-
-**Windows**
-
-```bash
+### 2. Open a terminal and create a virtual environment
+```powershell
 python -m venv venv
-
-venv\Scripts\activate
 ```
 
-**Linux/macOS**
-
-```bash
-python3 -m venv venv
-
-source venv/bin/activate
+Activate it:
+```powershell
+& ".\venv\Scripts\Activate.ps1"
 ```
+(If you get a "scripts disabled" error, run this once, then retry:
+`Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`)
 
-### Install Dependencies
+You should see `(venv)` appear at the start of your prompt.
 
-```bash
+### 3. Install dependencies
+```powershell
+cd backend
 pip install -r requirements.txt
 ```
+This is fast — Flask is the only package.
 
----
-
-## 🔑 Environment Variables
-
-Create a `.env` file in the project root.
-
-Example:
-
-```env
-OPENAI_API_KEY=your_api_key
-
-# OR
-
-GOOGLE_API_KEY=your_api_key
-
-# OR
-
-GROQ_API_KEY=your_api_key
+### 4. Run the app
+```powershell
+python app.py
 ```
 
+Open the printed URL (usually `http://127.0.0.1:5000`) in your browser.
+
+### 5. Try it out
+- Pick a sample ticket from the dropdown, or paste your own
+- Click **"Route Ticket"**
+- Watch each agent's output appear, plus the final routing record
+
+**Every time you open a new terminal**, redo steps 2 (activate) and
+navigate back into `backend` before running `python app.py` again.
+
 ---
 
-## ▶️ Running the Application
+## 🚀 Push to GitHub
+
+From the `support-ticket-router` root folder:
 
 ```bash
-python main.py
-```
-
-or
-
-```bash
-uvicorn app.main:app --reload
-```
-
-Depending on your project structure.
-
----
-
-## 💡 How It Works
-
-1. Customer submits a support ticket.
-2. The ticket is preprocessed.
-3. The AI model analyzes the content.
-4. The system identifies:
-   - Ticket category
-   - Priority level
-   - Summary
-   - Best support team
-5. The ticket is automatically routed.
-6. The assigned team receives the ticket for resolution.
-
----
-
-## 📊 Example Input
-
-```
-Subject:
-Unable to login to my account
-
-Message:
-I reset my password yesterday but I'm still unable to access my account.
-The login page keeps showing "Invalid Credentials."
-Please help urgently.
+git init
+git add .
+git commit -m "Initial commit: Agentic Support Ticket Router"
+git branch -M main
+git remote add origin https://github.com/<your-username>/<your-repo-name>.git
+git push -u origin main
 ```
 
 ---
 
-## 📋 Example Output
+## 🎤 Viva / Demo Q&A Prep
 
-```
-Category:
-Account Support
+**Q: What makes this "agentic AI"?**
+A: Four independent agents each handle one responsibility, and the
+Orchestrator manages their execution order and data hand-off. The
+Priority Agent's decision depends on the Classifier's output, and the
+Logger Agent depends on all three previous agents' outputs — that
+dependency chain is the multi-agent coordination pattern.
 
-Priority:
-High
+**Q: Why no LLM/GPT API?**
+A: To keep the system free, instant, and 100% reliable for demo
+purposes — no API keys, no internet dependency, no rate limits. The
+architecture (specialist agents + orchestration) is identical to what
+you'd use with an LLM-based agent system; here the "reasoning" inside
+each agent is rule-based instead of LLM-based.
 
-Summary:
-Customer cannot access account after resetting password.
+**Q: How does the Classifier Agent work?**
+A: It scores the ticket text against keyword sets for each category
+(Billing, Technical, Account, General) and picks the category with the
+highest keyword match count.
 
-Assigned Team:
-Authentication Support
+**Q: How does the Priority Agent decide urgency?**
+A: It checks for urgency-signaling phrases (like "urgent", "asap",
+"down") first; if none are found, it falls back to a baseline urgency
+level tied to the ticket's category.
 
-Confidence:
-97%
+**Q: How would you extend this with a real LLM?**
+A: Replace the Classifier and Response agents' rule-based logic with
+calls to an LLM API for more nuanced category detection and
+more natural response drafting — the Orchestrator's structure wouldn't
+need to change at all, since it just coordinates whichever agents are
+plugged in.
 
-Status:
-Successfully Routed
-```
-
----
-
-## 🎯 Supported Categories
-
-- Account Support
-- Billing & Payments
-- Technical Issues
-- Product Inquiry
-- Bug Reports
-- Feature Requests
-- Refund Requests
-- General Support
-
----
-
-## 📈 Future Enhancements
-
-- Multi-language ticket support
-- Sentiment analysis
-- SLA prediction
-- Auto-response generation
-- CRM integration
-- Email and chatbot integration
-- Analytics dashboard
-- Human-in-the-loop review
-- Ticket escalation workflow
+**Q: What's the tech stack?**
+A: Flask backend (Python), vanilla HTML/CSS/JS frontend, multi-agent
+orchestration pattern using pure Python rule-based logic for each agent.
 
 ---
 
-## 🤝 Contributing
+## ⚠️ Troubleshooting
 
-Contributions are welcome!
-
-1. Fork the repository.
-
-2. Create a feature branch.
-
-```bash
-git checkout -b feature-name
-```
-
-3. Commit your changes.
-
-```bash
-git commit -m "Add new feature"
-```
-
-4. Push to GitHub.
-
-```bash
-git push origin feature-name
-```
-
-5. Open a Pull Request.
-
----
-
-## 📜 License
-
-This project is licensed under the MIT License.
-
----
-
-## 👩‍💻 Author
-
-**karthikeya**
-
-GitHub: https://github.com/Karthi3778689
-
----
-
-## ⭐ Support
-
-If you found this project useful, please consider giving it a ⭐ on GitHub. Your support helps improve the project and encourages future development.
+- **"flask is not installed" / ModuleNotFoundError** → make sure
+  `(venv)` shows in your terminal prompt, then re-run
+  `pip install -r requirements.txt` from inside `backend/`.
+- **Port 5000 already in use** → change the port in the last line of
+  `app.py`, e.g. `app.run(debug=True, port=5001)`.
+- **Blank page / CSS not loading** → make sure you're running
+  `python app.py` from inside the `backend/` folder.
